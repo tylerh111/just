@@ -15,7 +15,6 @@ fn finds_executable() {
     .write("hello.exe", HELLO_SCRIPT)
     .make_executable("hello.exe")
     .env("PATH", path.to_str().unwrap())
-    .env("JUST_UNSTABLE", "1")
     .stdout(path.join("hello.exe").display().to_string())
     .success();
 }
@@ -31,7 +30,6 @@ fn prints_empty_string_for_missing_executable() {
     .write("hello.exe", HELLO_SCRIPT)
     .make_executable("hello.exe")
     .env("PATH", path.to_str().unwrap())
-    .env("JUST_UNSTABLE", "1")
     .success();
 }
 
@@ -47,7 +45,6 @@ fn skips_non_executable_files() {
     .make_executable("hello.exe")
     .write("hi", "just some regular file")
     .env("PATH", path.to_str().unwrap())
-    .env("JUST_UNSTABLE", "1")
     .success();
 }
 
@@ -69,7 +66,6 @@ fn supports_multiple_paths() {
     .write("subdir2/hello2.exe", HELLO_SCRIPT)
     .make_executable("subdir2/hello2.exe")
     .env("PATH", path_var.to_str().unwrap())
-    .env("JUST_UNSTABLE", "1")
     .stdout(format!(
       "{}+{}",
       path.join("subdir1").join("hello1.exe").display(),
@@ -114,7 +110,6 @@ fn supports_shadowed_executables() {
       .write("dir2/shadowed.exe", HELLO_SCRIPT)
       .make_executable("dir2/shadowed.exe")
       .env("PATH", path_var.to_str().unwrap())
-      .env("JUST_UNSTABLE", "1")
       .stdout(stdout)
       .success();
   }
@@ -145,7 +140,6 @@ fn ignores_nonexecutable_candidates() {
     .make_executable("subdir/foo.exe")
     .write(dummy_exe, HELLO_SCRIPT)
     .env("PATH", path_var.to_str().unwrap())
-    .env("JUST_UNSTABLE", "1")
     .stdout(path.join("subdir").join("foo.exe").display().to_string())
     .success();
 }
@@ -163,7 +157,6 @@ fn handles_absolute_path() {
     .write("pathdir/foo.exe", HELLO_SCRIPT)
     .make_executable("pathdir/foo.exe")
     .env("PATH", path.join("pathdir").to_str().unwrap())
-    .env("JUST_UNSTABLE", "1")
     .args(["--evaluate", "p"])
     .stdout(abspath.display().to_string())
     .success();
@@ -189,7 +182,6 @@ fn handles_dotslash() {
     .write("pathdir/foo.exe", HELLO_SCRIPT)
     .make_executable("pathdir/foo.exe")
     .env("PATH", path.join("pathdir").to_str().unwrap())
-    .env("JUST_UNSTABLE", "1")
     .stdout(path.join("foo.exe").display().to_string())
     .success();
 }
@@ -214,24 +206,8 @@ fn handles_dir_slash() {
     .write("pathdir/foo.exe", HELLO_SCRIPT)
     .make_executable("pathdir/foo.exe")
     .env("PATH", path.join("pathdir").to_str().unwrap())
-    .env("JUST_UNSTABLE", "1")
     .stdout(path.join("subdir").join("foo.exe").display().to_string())
     .success();
-}
-
-#[test]
-fn is_unstable() {
-  let tmp = tempdir();
-  let path = PathBuf::from(tmp.path());
-
-  Test::with_tempdir(tmp)
-    .justfile("p := which('hello.exe')")
-    .args(["--evaluate", "p"])
-    .write("hello.exe", HELLO_SCRIPT)
-    .make_executable("hello.exe")
-    .env("PATH", path.to_str().unwrap())
-    .stderr_regex(r".*the `which\(\)` function is currently unstable,.*")
-    .failure();
 }
 
 #[test]
@@ -267,7 +243,6 @@ fn finds_executable_via_pathext() {
     .make_executable("foo.exe")
     .env("PATH", path.to_str().unwrap())
     .env("PATHEXT", ".exe")
-    .env("JUST_UNSTABLE", "1")
     .stdout(path.join("foo.exe").display().to_string())
     .success();
 }
@@ -288,7 +263,6 @@ fn pathext_not_applied_when_candidate_has_extension() {
     .make_executable("foo.bat.exe")
     .env("PATH", path.to_str().unwrap())
     .env("PATHEXT", ".EXE")
-    .env("JUST_UNSTABLE", "1")
     .success();
 }
 
@@ -307,7 +281,6 @@ fn pathext_custom_extension() {
     .write("foo.bar", HELLO_SCRIPT)
     .env("PATH", path.to_str().unwrap())
     .env("PATHEXT", ".BAR")
-    .env("JUST_UNSTABLE", "1")
     .stdout(path.join("foo.BAR").display().to_string())
     .success();
 }
@@ -328,7 +301,6 @@ fn pathext_entry_missing_dot_is_error() {
     .make_executable("foo.exe")
     .env("PATH", path.to_str().unwrap())
     .env("PATHEXT", "EXE")
-    .env("JUST_UNSTABLE", "1")
     .stderr_regex(".*`PATHEXT` entry `EXE` does not start with `.`.*")
     .failure();
 }
@@ -349,7 +321,6 @@ fn pathext_ignored_on_non_windows() {
     .make_executable("foo.exe")
     .env("PATH", path.to_str().unwrap())
     .env("PATHEXT", ".EXE")
-    .env("JUST_UNSTABLE", "1")
     .success();
 }
 
