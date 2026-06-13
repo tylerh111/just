@@ -2033,12 +2033,10 @@ $ just
 
 - `which(name)`<sup>1.39.0</sup> — Search directories in the `PATH` environment
   variable for the executable `name` and return its full path, or the empty
-  string if no executable with `name` exists. Currently unstable.
+  string if no executable with `name` exists.
 
 
   ```just
-  set unstable
-
   bosh := which("bosh")
 
   @test:
